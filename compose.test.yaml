@@ -1,0 +1,41 @@
+# CI/test overlay. Use with: docker compose -f compose.yaml -f compose.test.yaml up --build
+services:
+  app:
+    build:
+      target: development
+    image: best-deals-hub-app:test
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "true"
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: bdh_test
+      DB_USERNAME: bdh
+      DB_PASSWORD: bdh_test_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD: bdh_test_redis_password
+    command: ["sh", "-lc", "composer install --no-interaction && php artisan test"]
+    restart: "no"
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - app_storage:/var/www/html/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    environment:
+      POSTGRES_DB: bdh_test
+      POSTGRES_USER: bdh
+      POSTGRES_PASSWORD: bdh_test_password
+
+  redis:
+    environment:
+      REDIS_PASSWORD: bdh_test_redis_password
+
+volumes:
+  vendor_data:

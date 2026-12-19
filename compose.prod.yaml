@@ -1,0 +1,68 @@
+services:
+  app:
+    image: ${BDH_APP_IMAGE:?Set immutable BDH_APP_IMAGE, preferably a registry digest}
+    build: !reset null
+    env_file:
+      - .env.production
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+
+  nginx:
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    image: ${BDH_NGINX_IMAGE:?Set immutable BDH_NGINX_IMAGE}
+    build: !reset null
+    ports:
+      - "127.0.0.1:8080:80"
+    security_opt:
+      - no-new-privileges:true
+
+  horizon:
+    image: ${BDH_APP_IMAGE:?Set immutable BDH_APP_IMAGE}
+    build: !reset null
+    env_file: [.env.production]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+
+  reverb:
+    image: ${BDH_APP_IMAGE:?Set immutable BDH_APP_IMAGE}
+    build: !reset null
+    env_file: [.env.production]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+
