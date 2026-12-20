@@ -1,0 +1,131 @@
+name: bestdealsHub
+
+services:
+  app:
+    image: ${BDH_APP_IMAGE:-best-deals-hub-app:local}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - app_storage:/var/www/html/storage
+    networks: [bdh]
+    restart: unless-stopped
+
+  nginx:
+    image: ${BDH_NGINX_IMAGE:-best-deals-hub-nginx:local}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: nginx-runtime
+    depends_on: [app]
+    volumes:
+      - app_storage:/var/www/html/storage:ro
+    networks: [bdh]
+    restart: unless-stopped
+
+  horizon:
+    image: ${BDH_APP_IMAGE:-best-deals-hub-app:local}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command: ["php", "artisan", "horizon"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - app_storage:/var/www/html/storage
+    networks: [bdh]
+    restart: unless-stopped
+
+  reverb:
+    image: ${BDH_APP_IMAGE:-best-deals-hub-app:local}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - app_storage:/var/www/html/storage
+    networks: [bdh]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-best_deals_hub}
+      POSTGRES_USER: ${DB_USERNAME:-bdh}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [bdh]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [bdh]
+    restart: unless-stopped
+
+networks:
+  bdh:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  app_storage:

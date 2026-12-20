@@ -1,0 +1,55 @@
+{
+  "name": "Best Deals Hub - Laravel + React",
+  "dockerComposeFile": ["../compose.yaml", "../compose.dev.yaml"],
+  "service": "app",
+  "runServices": ["app", "nginx", "postgres", "redis", "horizon", "reverb", "vite"],
+  "workspaceFolder": "/var/www/html",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [8080, 8081, 5173, 5432, 6379],
+  "portsAttributes": {
+    "8080": { "label": "Laravel / Nginx" },
+    "5173": { "label": "Vite" },
+    "8081": { "label": "Reverb WebSockets" },
+    "5432": { "label": "PostgreSQL" },
+    "6379": { "label": "Redis" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "amiralizadeh9480.laravel-extra-intellisense",
+        "bmewburn.vscode-intelephense-client",
+        "devsense.composer-php-vscode",
+        "onecentlin.laravel-blade",
+        "ryannaddy.laravel-artisan",
+        "shufo.vscode-blade-formatter",
+        "xdebug.php-debug",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "rvest.vs-code-prettier-eslint",
+        "editorconfig.editorconfig",
+        "ckolkman.vscode-postgres",
+        "mikestead.dotenv",
+        "ms-azuretools.vscode-containers",
+        "ms-azuretools.vscode-docker",
+        "redis.redis-for-vscode",
+        "william-voyek.vscode-nginx",
+        "nhedger.inertia"
+
+        /*         "bmewburn.vscode-intelephense-client",
+        "DEVSENSE.phptools-vscode",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "ms-azuretools.vscode-docker",
+        "xdebug.php-debug" */
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[php]": { "editor.defaultFormatter": "DEVSENSE.phptools-vscode" },
+        "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+        "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+      }
+    }
+  },
+  "postCreateCommand": "composer install --no-interaction"
+}

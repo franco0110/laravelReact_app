@@ -1,0 +1,75 @@
+services:
+  app:
+    build:
+      target: development
+    image: best-deals-hub-app:dev
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - app_storage:/var/www/html/storage
+    command: ["php-fpm", "-F"]
+
+  nginx:
+    image: nginx:1.28-alpine
+    build: !reset null
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - app_storage:/var/www/html/storage:ro
+    ports:
+      - "127.0.0.1:8080:80"
+
+  horizon:
+    build:
+      target: development
+    image: best-deals-hub-app:dev
+    command: ["sh", "-lc", "until [ -f vendor/autoload.php ]; do sleep 2; done; exec php artisan horizon"]
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - app_storage:/var/www/html/storage
+
+  reverb:
+    build:
+      target: development
+    image: best-deals-hub-app:dev
+    command: ["sh", "-lc", "until [ -f vendor/autoload.php ]; do sleep 2; done; exec php artisan reverb:start --host=0.0.0.0 --port=8080"]
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - app_storage:/var/www/html/storage
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  vite:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    image: best-deals-hub-app:dev
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - node_modules_data:/var/www/html/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "127.0.0.1:5173:5173"
+    networks: [bdh]
+    depends_on: [app]
+
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+
+volumes:
+  vendor_data:
+  node_modules_data:
