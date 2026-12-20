@@ -56,7 +56,7 @@ services:
       - .:/var/www/html
       - vendor_data:/var/www/html/vendor
       - node_modules_data:/var/www/html/node_modules
-    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    command: sh -lc "until [ -f vendor/autoload.php ]; do sleep 2; done; npm ci && exec npm run dev -- --host 0.0.0.0"
     ports:
       - "127.0.0.1:5173:5173"
     networks: [bdh]
