@@ -35,13 +35,6 @@
         "william-voyek.vscode-nginx",
         "nhedger.inertia"
 
-        /*         "bmewburn.vscode-intelephense-client",
-        "DEVSENSE.phptools-vscode",
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode",
-        "bradlc.vscode-tailwindcss",
-        "ms-azuretools.vscode-docker",
-        "xdebug.php-debug" */
       ],
       "settings": {
         "editor.formatOnSave": true,
